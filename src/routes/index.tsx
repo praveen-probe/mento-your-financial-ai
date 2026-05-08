@@ -1,26 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { BottomNav, type Screen } from "@/components/mento/BottomNav";
+import { HomeScreen } from "@/components/mento/HomeScreen";
+import { AnalyticsScreen } from "@/components/mento/AnalyticsScreen";
+import { AddScreen } from "@/components/mento/AddScreen";
+import { RemindersScreen } from "@/components/mento/RemindersScreen";
+import { ProfileScreen } from "@/components/mento/ProfileScreen";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "MENTO — AI Finance, Investments & Reminders" },
+      {
+        name: "description",
+        content:
+          "MENTO is a premium AI-powered finance tracker, investment dashboard, and intelligent reminder assistant.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
+  const [screen, setScreen] = useState<Screen>("home");
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto min-h-screen max-w-md bg-background px-5">
+        <div key={screen} className="animate-fade-up">
+          {screen === "home" && <HomeScreen />}
+          {screen === "analytics" && <AnalyticsScreen />}
+          {screen === "add" && <AddScreen />}
+          {screen === "reminders" && <RemindersScreen />}
+          {screen === "profile" && <ProfileScreen />}
+        </div>
+      </div>
+      <BottomNav active={screen} onChange={setScreen} />
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
