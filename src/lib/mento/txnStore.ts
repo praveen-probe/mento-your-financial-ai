@@ -14,7 +14,7 @@ function emit() {
 export function ingestSms(raw: string, receivedAt: number = Date.now()): ParsedTxn | null {
   const t = parseSms(raw, receivedAt);
   if (!t) return null;
-  if (txns.some((x) => x.id === t.id)) return null; // dedupe
+  if (txns.some((x) => x.id === t.id)) return null;
   txns = [t, ...txns].slice(0, 200);
   emit();
   return t;
@@ -32,34 +32,15 @@ export function setPermission(v: boolean) {
 
 const subscribe = (cb: Listener) => {
   listeners.add(cb);
-  return () => listeners.delete(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 };
 
 export function useTxns(): ParsedTxn[] {
-  return useSyncExternalStore(
-    subscribe,
-    () => txns,
-    () => txns,
-  );
+  return useSyncExternalStore(subscribe, () => txns, () => txns);
 }
 
 export function usePermission(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => permissionGranted,
-    () => permissionGranted,
-  );
-}
-
-export function useStats() {
-  const list = useTxns();
-  return useSyncExternalStore(
-    subscribe,
-    () => {
-      const credit = list.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0);
-      const debit = list.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);
-      return { credit, debit, count: list.length, net: credit - debit };
-    },
-    () => ({ credit: 0, debit: 0, count: 0, net: 0 }),
-  );
+  return useSyncExternalStore(subscribe, () => permissionGranted, () => permissionGranted);
 }
