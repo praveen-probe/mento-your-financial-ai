@@ -6,6 +6,7 @@ import { AnalyticsScreen } from "@/components/mento/AnalyticsScreen";
 import { AddScreen } from "@/components/mento/AddScreen";
 import { ProfileScreen } from "@/components/mento/ProfileScreen";
 import { SmsScreen } from "@/components/mento/SmsScreen";
+import { RemindersScreen } from "@/components/mento/RemindersScreen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +32,7 @@ function Index() {
           {screen === "analytics" && <AnalyticsScreen />}
           {screen === "add" && <AddScreen />}
           {screen === "sms" && <SmsScreen />}
+          {screen === "reminders" && <RemindersScreen />}
           {screen === "profile" && <ProfileScreen />}
         </div>
       </div>

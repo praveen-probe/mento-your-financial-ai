@@ -1,13 +1,14 @@
 import { Home, BarChart3, Plus, Bell, User, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type Screen = "home" | "analytics" | "add" | "sms" | "profile";
+export type Screen = "home" | "analytics" | "add" | "sms" | "reminders" | "profile";
 
 const items: { id: Screen; label: string; Icon: typeof Home }[] = [
   { id: "home", label: "Home", Icon: Home },
   { id: "analytics", label: "Analytics", Icon: BarChart3 },
   { id: "add", label: "Add", Icon: Plus },
   { id: "sms", label: "Inbox", Icon: MessageSquare },
+  { id: "reminders", label: "Reminders", Icon: Bell },
   { id: "profile", label: "Profile", Icon: User },
 ];
 
@@ -21,7 +22,7 @@ export function BottomNav({
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-2">
       <div className="mx-auto max-w-md glass shadow-elevated rounded-3xl border border-border/40 px-2 py-2">
-        <ul className="grid grid-cols-5 items-end">
+        <ul className="grid grid-cols-6 items-end">
           {items.map(({ id, label, Icon }) => {
             const isAdd = id === "add";
             const isActive = active === id;
