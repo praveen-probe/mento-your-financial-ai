@@ -1,13 +1,13 @@
-import { Home, BarChart3, Plus, Bell, User } from "lucide-react";
+import { Home, BarChart3, Plus, Bell, User, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type Screen = "home" | "analytics" | "add" | "reminders" | "profile";
+export type Screen = "home" | "analytics" | "add" | "sms" | "profile";
 
 const items: { id: Screen; label: string; Icon: typeof Home }[] = [
   { id: "home", label: "Home", Icon: Home },
   { id: "analytics", label: "Analytics", Icon: BarChart3 },
   { id: "add", label: "Add", Icon: Plus },
-  { id: "reminders", label: "Reminders", Icon: Bell },
+  { id: "sms", label: "Inbox", Icon: MessageSquare },
   { id: "profile", label: "Profile", Icon: User },
 ];
 
