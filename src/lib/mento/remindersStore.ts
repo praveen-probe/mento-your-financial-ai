@@ -64,10 +64,7 @@ export const remindersStore = {
 
 export function useReminders() {
   return useSyncExternalStore(
-    (cb) => {
-      const u = remindersStore.subscribe(cb);
-      return () => { u; };
-    },
+    (cb) => remindersStore.subscribe(cb),
     () => state,
     () => seed,
   );
