@@ -7,6 +7,10 @@ import { AddScreen } from "@/components/mento/AddScreen";
 import { ProfileScreen } from "@/components/mento/ProfileScreen";
 import { SmsScreen } from "@/components/mento/SmsScreen";
 import { RemindersScreen } from "@/components/mento/RemindersScreen";
+import { LoginScreen } from "@/components/mento/LoginScreen";
+import { ThemeProvider } from "@/lib/mento/theme";
+import { AuthProvider, useAuth } from "@/lib/mento/auth";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,6 +27,24 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <AppGate />
+        <Toaster />
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+function AppGate() {
+  const { user, ready } = useAuth();
+  if (!ready) return <div className="min-h-screen bg-background" />;
+  if (!user) return <LoginScreen />;
+  return <MainApp />;
+}
+
+function MainApp() {
   const [screen, setScreen] = useState<Screen>("home");
   return (
     <div className="min-h-screen bg-background">
