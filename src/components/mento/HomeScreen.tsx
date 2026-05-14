@@ -13,7 +13,6 @@ import {
   Car,
   Zap,
 } from "lucide-react";
-import { MentoLogo } from "./Logo";
 import { Bell } from "lucide-react";
 import { useAuth } from "@/lib/mento/auth";
 import { useNav, type DetailScreen } from "@/lib/mento/nav";
