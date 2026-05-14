@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { MentoLogo } from "./Logo";
 import { Bell } from "lucide-react";
+import { useAuth } from "@/lib/mento/auth";
+import { useNav, type DetailScreen } from "@/lib/mento/nav";
 
 function formatINR(n: number) {
   return "₹" + n.toLocaleString("en-IN");
@@ -35,15 +37,32 @@ const upcoming = [
 ];
 
 export function HomeScreen() {
+  const { user } = useAuth();
+  const { open } = useNav();
+  const greetingName = user?.name?.split(" ")[0] || user?.username || "there";
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
   return (
     <div className="space-y-6 pb-32">
       {/* Header */}
       <header className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-3">
-          <MentoLogo size={42} />
+          {user?.avatar ? (
+            <img src={user.avatar} alt="" className="h-11 w-11 rounded-2xl object-cover shadow-glow" />
+          ) : (
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl gradient-hero font-display text-base font-bold text-primary-foreground shadow-glow">
+              {user?.initials || "M"}
+            </div>
+          )}
           <div>
-            <p className="text-xs text-muted-foreground">Good morning</p>
-            <h1 className="text-base font-semibold leading-tight">Aarav Sharma</h1>
+            <p className="text-xs text-muted-foreground">{greet}</p>
+            <h1 className="text-base font-semibold leading-tight">
+              {greetingName}
+              {user?.username && (
+                <span className="ml-1 text-xs font-normal text-muted-foreground">@{user.username}</span>
+              )}
+            </h1>
           </div>
         </div>
         <button
@@ -78,8 +97,8 @@ export function HomeScreen() {
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <Stat label="Income" amount={84000} positive />
-              <Stat label="Expenses" amount={31570} />
+              <Stat label="Income" amount={84000} positive onClick={() => open("income")} />
+              <Stat label="Expenses" amount={31570} onClick={() => open("expenses")} />
             </div>
           </div>
         </div>
@@ -89,13 +108,14 @@ export function HomeScreen() {
       <section>
         <div className="grid grid-cols-4 gap-3">
           {[
-            { Icon: ArrowUpRight, label: "Send", tint: "bg-primary/10 text-primary" },
-            { Icon: ArrowDownLeft, label: "Receive", tint: "bg-success/10 text-success" },
-            { Icon: Receipt, label: "Bills", tint: "bg-warning/15 text-warning-foreground" },
-            { Icon: PiggyBank, label: "Goals", tint: "bg-accent/10 text-accent" },
-          ].map(({ Icon, label, tint }) => (
+            { Icon: ArrowUpRight, label: "Send", tint: "bg-primary/10 text-primary", to: "send" as DetailScreen },
+            { Icon: ArrowDownLeft, label: "Receive", tint: "bg-success/10 text-success", to: "receive" as DetailScreen },
+            { Icon: Receipt, label: "Bills", tint: "bg-warning/15 text-warning-foreground", to: "bills" as DetailScreen },
+            { Icon: PiggyBank, label: "Goals", tint: "bg-accent/10 text-accent", to: "goals" as DetailScreen },
+          ].map(({ Icon, label, tint, to }) => (
             <button
               key={label}
+              onClick={() => open(to)}
               className="flex flex-col items-center gap-2 rounded-2xl bg-card border border-border/60 p-3 shadow-soft active:scale-95 transition-transform"
             >
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tint}`}>
@@ -143,8 +163,11 @@ export function HomeScreen() {
 
       {/* Budget progress */}
       <section>
-        <SectionHeader title="Monthly Budget" action="View" />
-        <div className="rounded-3xl border border-border/60 bg-card p-5 shadow-card">
+        <SectionHeader title="Monthly Budget" action="View" onAction={() => open("budget")} />
+        <button
+          onClick={() => open("budget")}
+          className="block w-full text-left rounded-3xl border border-border/60 bg-card p-5 shadow-card active:scale-[0.99] transition-transform"
+        >
           <div className="flex items-baseline justify-between">
             <p className="font-display text-2xl font-bold">{formatINR(31570)}</p>
             <p className="text-xs text-muted-foreground">of {formatINR(60000)}</p>
@@ -170,12 +193,12 @@ export function HomeScreen() {
               </div>
             ))}
           </div>
-        </div>
+        </button>
       </section>
 
       {/* Investments */}
       <section>
-        <SectionHeader title="Investments" action="Portfolio" />
+        <SectionHeader title="Investments" action="Portfolio" onAction={() => open("portfolio")} />
         <div className="grid grid-cols-2 gap-3">
           <InvestCard label="Stocks" value={142800} delta="+2.4%" positive />
           <InvestCard label="Mutual Funds" value={68420} delta="+0.8%" positive />
@@ -186,7 +209,7 @@ export function HomeScreen() {
 
       {/* Upcoming bills */}
       <section>
-        <SectionHeader title="Upcoming Bills" action="All" />
+        <SectionHeader title="Upcoming Bills" action="All" onAction={() => open("bills")} />
         <div className="space-y-2.5">
           {upcoming.map((b) => (
             <div
@@ -241,9 +264,9 @@ export function HomeScreen() {
   );
 }
 
-function Stat({ label, amount, positive }: { label: string; amount: number; positive?: boolean }) {
+function Stat({ label, amount, positive, onClick }: { label: string; amount: number; positive?: boolean; onClick?: () => void }) {
   return (
-    <div className="rounded-2xl bg-white/12 p-3 backdrop-blur">
+    <button onClick={onClick} className="text-left rounded-2xl bg-white/12 p-3 backdrop-blur active:scale-95 transition-transform">
       <div className="flex items-center gap-1.5 text-primary-foreground/70">
         {positive ? (
           <ArrowDownLeft className="h-3.5 w-3.5" />
@@ -253,15 +276,15 @@ function Stat({ label, amount, positive }: { label: string; amount: number; posi
         <span className="text-[11px] uppercase tracking-wider">{label}</span>
       </div>
       <p className="mt-1 font-display text-lg font-semibold">{formatINR(amount)}</p>
-    </div>
+    </button>
   );
 }
 
-function SectionHeader({ title, action }: { title: string; action: string }) {
+function SectionHeader({ title, action, onAction }: { title: string; action: string; onAction?: () => void }) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="text-base font-semibold">{title}</h2>
-      <button className="flex items-center gap-0.5 text-xs font-medium text-primary">
+      <button onClick={onAction} className="flex items-center gap-0.5 text-xs font-medium text-primary">
         {action} <ChevronRight className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -279,8 +302,9 @@ function InvestCard({
   delta: string;
   positive?: boolean;
 }) {
+  const { open } = useNav();
   return (
-    <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-soft">
+    <button onClick={() => open("portfolio")} className="text-left rounded-2xl border border-border/60 bg-card p-4 shadow-soft active:scale-95 transition-transform">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-lg font-bold">{formatINR(value)}</p>
       <p
@@ -290,6 +314,6 @@ function InvestCard({
       >
         {delta}
       </p>
-    </div>
+    </button>
   );
 }

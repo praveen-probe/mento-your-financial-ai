@@ -60,12 +60,13 @@ export function LoginScreen() {
     setTimeout(() => {
       setLoading(false);
       signIn({
-        name: "Aarav Sharma",
-        email: googleEmail ?? "user@mento.app",
+        name: "",
+        email: googleEmail ?? "",
         phone: `+91 ${phone}`,
-        initials: "AS",
+        initials: "M",
+        onboarded: false,
       });
-      toast.success("Welcome to MENTO");
+      toast.success("Phone verified");
     }, 700);
   };
 

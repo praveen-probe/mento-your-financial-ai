@@ -8,8 +8,11 @@ import { ProfileScreen } from "@/components/mento/ProfileScreen";
 import { SmsScreen } from "@/components/mento/SmsScreen";
 import { RemindersScreen } from "@/components/mento/RemindersScreen";
 import { LoginScreen } from "@/components/mento/LoginScreen";
+import { OnboardingScreen } from "@/components/mento/OnboardingScreen";
+import { DetailRouter } from "@/components/mento/DetailScreens";
 import { ThemeProvider } from "@/lib/mento/theme";
 import { AuthProvider, useAuth } from "@/lib/mento/auth";
+import { NavProvider } from "@/lib/mento/nav";
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/")({
@@ -41,7 +44,13 @@ function AppGate() {
   const { user, ready } = useAuth();
   if (!ready) return <div className="min-h-screen bg-background" />;
   if (!user) return <LoginScreen />;
-  return <MainApp />;
+  if (!user.onboarded) return <OnboardingScreen />;
+  return (
+    <NavProvider>
+      <MainApp />
+      <DetailRouter />
+    </NavProvider>
+  );
 }
 
 function MainApp() {
