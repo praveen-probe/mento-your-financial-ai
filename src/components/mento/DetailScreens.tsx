@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Search, Plus, Copy, Share2, QrCode, Zap, Droplet, Wifi, Tv, Calendar, Target, TrendingUp, TrendingDown, Filter, Bitcoin, BarChart3, PieChart as PieIcon, Wallet, Coffee, ShoppingBag, Car, Receipt, Sparkles } from "lucide-react";
+import { useState, type ComponentType } from "react";
+import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Search, Plus, Copy, Share2, QrCode, Zap, Droplet, Wifi, Tv, Target, TrendingUp, TrendingDown, Filter, Bitcoin, BarChart3, PieChart as PieIcon, Wallet, Coffee, ShoppingBag, Car, Receipt, Sparkles } from "lucide-react";
 import { useNav, type DetailScreen } from "@/lib/mento/nav";
 import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { toast } from "sonner";
@@ -8,7 +9,7 @@ const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 export function DetailRouter() {
   const { detail, close } = useNav();
   if (!detail) return null;
-  const map: Record<DetailScreen, () => JSX.Element> = {
+  const map: Record<DetailScreen, ComponentType> = {
     send: SendMoney,
     receive: Receive,
     bills: Bills,
@@ -542,7 +543,6 @@ function Expenses() {
 }
 
 /* ---------------- Budget ---------------- */
-import { useState } from "react";
 const initialBudgets = [
   { name: "Food", spent: 12200, limit: 15000, color: "var(--magenta)" },
   { name: "Bills", spent: 7600, limit: 9000, color: "var(--primary)" },
