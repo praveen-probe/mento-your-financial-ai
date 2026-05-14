@@ -10,7 +10,7 @@ import {
   XAxis,
   Tooltip,
 } from "recharts";
-import { Sparkles, TrendingUp, TrendingDown } from "lucide-react";
+import { Sparkles, TrendingUp, TrendingDown, Coffee, Receipt, Plane, ShoppingBag, MoreHorizontal } from "lucide-react";
 
 const trend = [
   { d: "Mon", v: 1200 },
@@ -31,11 +31,11 @@ const months = [
 ];
 
 const categories = [
-  { name: "Food", value: 12200, color: "var(--magenta)" },
-  { name: "Bills", value: 7600, color: "var(--primary)" },
-  { name: "Travel", value: 5800, color: "var(--accent)" },
-  { name: "Shopping", value: 3900, color: "var(--warning)" },
-  { name: "Other", value: 2070, color: "var(--success)" },
+  { name: "Food", value: 12200, color: "var(--magenta)", Icon: Coffee },
+  { name: "Bills", value: 7600, color: "var(--primary)", Icon: Receipt },
+  { name: "Travel", value: 5800, color: "var(--accent)", Icon: Plane },
+  { name: "Shopping", value: 3900, color: "var(--warning)", Icon: ShoppingBag },
+  { name: "Other", value: 2070, color: "var(--success)", Icon: MoreHorizontal },
 ];
 
 export function AnalyticsScreen() {
@@ -109,55 +109,8 @@ export function AnalyticsScreen() {
         </div>
       </div>
 
-      {/* Category breakdown */}
-      <div className="rounded-3xl border border-border/60 bg-card p-5 shadow-card">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-base font-semibold">Spending breakdown</h3>
-          <span className="text-xs text-muted-foreground">May</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="relative h-36 w-36 shrink-0">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={categories}
-                  innerRadius={42}
-                  outerRadius={66}
-                  paddingAngle={3}
-                  dataKey="value"
-                  stroke="none"
-                >
-                  {categories.map((c) => (
-                    <Cell key={c.name} fill={c.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Total
-              </p>
-              <p className="font-display text-base font-bold">₹31.5K</p>
-            </div>
-          </div>
-          <ul className="flex-1 space-y-2">
-            {categories.map((c) => (
-              <li key={c.name} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: c.color }}
-                  />
-                  <span className="text-xs text-foreground">{c.name}</span>
-                </div>
-                <span className="text-xs font-semibold text-muted-foreground">
-                  ₹{(c.value / 1000).toFixed(1)}K
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      {/* Premium Spending breakdown */}
+      <PremiumBreakdown />
 
       {/* Monthly comparison */}
       <div className="rounded-3xl border border-border/60 bg-card p-5 shadow-card">
@@ -233,5 +186,114 @@ function Recommendation({ icon, text }: { icon: React.ReactNode; text: string })
       </span>
       <span className="text-foreground/90">{text}</span>
     </li>
+  );
+}
+
+function PremiumBreakdown() {
+  const total = categories.reduce((s, c) => s + c.value, 0);
+  const top = categories.reduce((a, b) => (a.value > b.value ? a : b));
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card p-5 shadow-card">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-12 bottom-0 h-40 w-40 rounded-full bg-magenta/10 blur-3xl" />
+
+      <div className="relative mb-4 flex items-center justify-between">
+        <div>
+          <h3 className="font-display text-base font-bold">Spending Breakdown</h3>
+          <p className="text-[11px] text-muted-foreground">Smart category insights</p>
+        </div>
+        <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[10px] font-semibold backdrop-blur">
+          May
+        </span>
+      </div>
+
+      <div className="relative flex items-center gap-5">
+        <div className="relative h-40 w-40 shrink-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <defs>
+                {categories.map((c, i) => (
+                  <linearGradient key={i} id={`pie-${i}`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={c.color} stopOpacity={0.9} />
+                    <stop offset="100%" stopColor={c.color} stopOpacity={0.55} />
+                  </linearGradient>
+                ))}
+              </defs>
+              <Pie
+                data={categories}
+                innerRadius={48}
+                outerRadius={74}
+                paddingAngle={4}
+                dataKey="value"
+                stroke="var(--card)"
+                strokeWidth={2}
+              >
+                {categories.map((_, i) => (
+                  <Cell key={i} fill={`url(#pie-${i})`} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Total</p>
+            <p className="font-display text-lg font-bold">₹{(total / 1000).toFixed(1)}K</p>
+            <p className="mt-0.5 text-[10px] font-semibold text-success">-12% MoM</p>
+          </div>
+        </div>
+
+        <ul className="flex-1 space-y-2">
+          {categories.map((c) => {
+            const pct = Math.round((c.value / total) * 100);
+            return (
+              <li key={c.name}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
+                    {c.name}
+                  </span>
+                  <span className="font-bold">{pct}%</span>
+                </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{
+                      width: `${pct}%`,
+                      background: `linear-gradient(90deg, ${c.color}, color-mix(in oklab, ${c.color} 60%, white))`,
+                      boxShadow: `0 0 12px ${c.color}`,
+                    }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="relative mt-5 grid grid-cols-3 gap-2">
+        {categories.slice(0, 3).map((c) => (
+          <div
+            key={c.name}
+            className="rounded-2xl border border-border/60 bg-background/40 p-3 backdrop-blur transition hover:scale-[1.03]"
+          >
+            <span
+              className="flex h-7 w-7 items-center justify-center rounded-lg"
+              style={{ background: `color-mix(in oklab, ${c.color} 18%, transparent)`, color: c.color }}
+            >
+              <c.Icon className="h-4 w-4" />
+            </span>
+            <p className="mt-2 text-[11px] text-muted-foreground">{c.name}</p>
+            <p className="font-display text-sm font-bold">₹{(c.value / 1000).toFixed(1)}K</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="relative mt-4 flex items-start gap-2.5 rounded-2xl border border-primary/30 bg-primary/5 p-3">
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <p className="text-xs text-foreground/90">
+          <span className="font-bold text-primary">{top.name}</span> takes{" "}
+          <span className="font-bold">{Math.round((top.value / total) * 100)}%</span> of your spend. Try a weekly cap to save ~₹2,400.
+        </p>
+      </div>
+    </div>
   );
 }
